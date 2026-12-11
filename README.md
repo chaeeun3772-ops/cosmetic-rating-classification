@@ -1,71 +1,171 @@
-# cosmetic-rating-classification
+# 화장품 제품 정보를 활용한 고평점 여부 예측
 
-# 화장품 제품 정보 기반 고평점 여부 분류
+## 1. 프로젝트 개요
 
-## 1. 프로젝트 소개
-화장품 제품의 정보를 이용하여 해당 제품이 고평점 그룹에 속하는지 예측하는 머신러닝 이진 분류 프로젝트
+이 프로젝트는 화장품 제품의 기본 정보를 바탕으로 해당 제품이 **고평점 제품인지 일반 평점 제품인지 분류**하는 머신러닝 프로젝트이다.
 
+Ecommerce Cosmetic Products 데이터셋을 사용하여 여러 분류 모델의 성능을 비교하고, 가격의 제곱 특성을 추가하는 특성공학을 적용해 성능 변화를 확인하였다.
+
+- **분석 문제:** 화장품 제품 정보 기반 고평점 여부 이진 분류
 - **목표 변수:** `high_rating`
-- **분류 유형:** 이진 분류
-- **고평점(1):** 평점 4.0 이상
-- **일반 평점(0):** 평점 4.0 미만
+- **고평점 기준:** 평점 4.0 이상
+- **일반 평점 기준:** 평점 4.0 미만
 
 ## 2. 데이터셋
-- **데이터명:** Ecommerce Cosmetic Products Dataset
-- **출처:** https://github.com/Adieltheanalyst/Ecommerce-cosmetic-dataset
-- **원본 파일 형식:** Excel (`.xlsx`)
-- **사용 파일 형식:** CSV (`.csv`)
-- **데이터 변환:** 원본 Excel 파일을 CSV 형식으로 변환하여 사용
-- **전처리 후 데이터 크기:** 10,422개 행, 입력 특성 10개
-- **훈련 데이터:** 8,337개
-- **테스트 데이터:** 2,085개
+
+- **데이터셋:** Ecommerce Cosmetic Products Dataset
+- **출처:** [GitHub - Ecommerce Cosmetic Products Dataset](https://github.com/Adieltheanalyst/Ecommerce-cosmetic-dataset)
+- **원본 데이터 크기:** 12,615행 × 15열
+- **전처리 후 데이터 크기:** 10,422행
+- **입력 특성:** 10개
+- **목표 변수:** `high_rating`
 
 ### 입력 특성
-`website`, `country`, `category`, `subcategory`, `price`, `brand`, `form`, `type`, `color`, `size`
 
-`rating`은 목표 변수인 `high_rating`을 생성하는 데만 사용하며 입력 특성에는 포함하지 않는다.
+| 구분 | 변수 |
+|---|---|
+| 수치형 | `price` |
+| 범주형 | `website`, `country`, `category`, `subcategory`, `brand`, `form`, `type`, `color`, `size` |
+
+`rating`은 목표 변수 `high_rating`을 생성하는 데 사용했으며 입력 특성에서는 제외했다. `product_name`, `noofratings`, `title_href` 등도 입력 특성에 포함하지 않았다.
 
 ## 3. 데이터 전처리
-1. 원본 Excel 파일(`.xlsx`)을 CSV 파일(`.csv`)로 변환한다.
-2. 평점 데이터를 숫자형으로 변환한다.
-3. 평점이 1~5 사이인 데이터만 사용한다.
-4. 중복 데이터를 제거한다.
-5. 평점 4.0 이상은 1, 미만은 0으로 변환하여 `high_rating`을 생성한다.
-6. 훈련 데이터와 테스트 데이터를 80:20으로 분리하고 `stratify=y`, `random_state=42`를 적용한다.
-7. 범주형 변수에 원핫 인코딩을 적용한다.
-8. 로지스틱 회귀와 랜덤 포레스트 입력 데이터에 표준화를 적용한다.
-9. CatBoost는 원본 범주형 변수를 사용한다.
 
-## 4. 사용한 모델
-- 로지스틱 회귀(Logistic Regression)
-- 랜덤 포레스트(Random Forest)
-- CatBoost
+1. `rating`을 숫자형으로 변환
+2. 평점이 1~5 범위인 데이터만 사용
+3. 중복 데이터 제거
+4. 평점 4.0 이상이면 1, 4.0 미만이면 0으로 `high_rating` 생성
+5. 훈련 데이터의 중앙값을 이용해 가격 결측치 처리
+6. 범주형 결측치 처리
+7. Logistic Regression, Decision Tree, Random Forest에는 원-핫 인코딩 적용
+8. Logistic Regression에는 StandardScaler를 이용한 표준화 적용
+9. CatBoost에는 범주형 변수를 범주형으로 지정하여 전달
 
-## 5. 평가 지표
-- **정확도(Accuracy):** 전체 예측 중 정답을 맞힌 비율
-- **Macro F1:** 각 클래스의 F1 점수를 동일한 비중으로 평균한 값
+### 목표 변수 분포
 
-고평점 데이터가 약 77.16%, 일반 평점 데이터가 약 22.84%로 클래스 비율이 불균형하기 때문에 정확도와 Macro F1을 함께 비교한다.
-
-## 6. 실험 결과
-현재 노트북에 저장된 실행 결과이다.
-
-| 모델 | 정확도(Accuracy) | Macro F1 |
+| 구분 | 데이터 수 | 비율 |
 |---|---:|---:|
-| 로지스틱 회귀 | 0.8201 (82.01%) | 0.7288 |
-| 랜덤 포레스트 | 0.8715 (87.15%) | 0.7999 |
-| CatBoost | **0.8767 (87.67%)** | **0.8089** |
+| 고평점 (1) | 8,042 | 77.16% |
+| 일반 평점 (0) | 2,380 | 22.84% |
+| 합계 | 10,422 | 100% |
 
-다수 클래스만 예측하는 기준 모델의 정확도는 0.7717 (77.17%)이다. 현재 실행 결과에서는 CatBoost가 가장 높은 정확도와 Macro F1을 기록하였다. 실행 환경이나 데이터가 달라지면 결과는 달라질 수 있다.
+### 학습 및 테스트 데이터 분리
 
-## 7. 실행 방법 (Google Colab)
-1. 저장소에서 `.ipynb` 파일을 내려받거나 GitHub에서 노트북을 연다.
-2. Google Colab에서 노트북을 실행한다.
-3. Excel 파일에서 CSV 형식으로 변환한 데이터 파일을 업로드한다.
-4. CatBoost가 설치되어 있지 않으면 노트북의 설치 셀을 실행한다.
-5. 위에서부터 셀을 순서대로 실행하여 모델 학습, 성능 비교, 혼동행렬, 특성 중요도를 확인한다.
+- 훈련 데이터: 8,337개 (80%)
+- 테스트 데이터: 2,085개 (20%)
+- 분리 방식: `train_test_split`
+- `random_state=42`
+- `stratify=y`를 적용하여 클래스 비율 유지
 
-## 8. 저장소 구성
+## 4. 적용한 머신러닝 모델
+
+동일한 훈련/테스트 분할을 바탕으로 네 가지 분류 모델을 비교하였다.
+
+| 모델 | 주요 설정 |
+|---|---|
+| Logistic Regression | `max_iter=1000` |
+| Decision Tree | `max_depth=10`, `random_state=42` |
+| Random Forest | `n_estimators=100`, `random_state=42` |
+| CatBoost | `iterations=300`, `depth=6`, `learning_rate=0.05`, `random_seed=42` |
+
+CatBoost는 범주형 변수를 직접 지정하여 학습했고 나머지 세 모델에는 원핫 인코딩된 데이터를 사용했다.
+
+## 5. 모델 성능 비교
+
+테스트 데이터 2,085개를 대상으로 Accuracy와 Macro F1을 비교했다.
+
+| 모델 | Accuracy | Macro F1 |
+|---|---:|---:|
+| Logistic Regression | 82.01% | 72.88% |
+| Decision Tree | 85.76% | 77.88% |
+| Random Forest | 87.15% | 79.95% |
+| CatBoost | 87.72% | 80.88% |
+
+네 모델 중 CatBoost가 가장 높은 Accuracy와 Macro F1을 기록했다.
+
+## 6. 특성공학 및 최종 모델 선택
+
+기존 Random Forest의 성능을 개선하기 위해 `price`를 이용한 2차 특성을 추가하였다.
+
+- `PolynomialFeatures(degree=2, include_bias=False)`를 사용
+- 가격의 제곱 특성인 `price_squared` 추가
+- 기존 입력 특성 4,563개에서 4,564개로 증가
+- 기존 Random Forest와 특성공학 적용 Random Forest의 Macro F1 비교
+
+### 특성공학 적용 전후 비교
+
+| 모델 | Accuracy | Macro F1 |
+|---|---:|---:|
+| 기존 Random Forest | 87.15% | 79.95% |
+| 특성공학 적용 Random Forest | **88.25%** | **81.69%** |
+
+Macro F1이 더 높게 나타난 **특성공학 적용 Random Forest를 최종 모델로 선택**했다.
+
+## 7. 최종 모델 평가
+
+최종 모델의 테스트 데이터 평가 결과이다.
+
+| 평가 지표 | 일반 평점 (0) | 고평점 (1) |
+|---|---:|---:|
+| Precision | 0.82 | 0.90 |
+| Recall | 0.62 | 0.96 |
+| F1-score | 0.71 | 0.93 |
+| Support | 476 | 1,609 |
+
+- **Accuracy:** 88.25%
+- **Macro F1:** 81.69%
+
+최종 모델은 고평점 제품을 비교적 높은 재현율(0.96)로 분류했다. 반면 일반 평점 제품의 재현율은 0.62로, 두 클래스의 분류 성능에는 차이가 있었다.
+
+## 8. 특성 중요도
+
+최종 Random Forest 모델의 `feature_importances_`를 이용해 상위 10개 특성을 확인했다.
+
+| 순위 | 특성 | 중요도 |
+|---:|---|---:|
+| 1 | `price_squared` | 0.076128 |
+| 2 | `price` | 0.071915 |
+| 3 | `category_face` | 0.060866 |
+| 4 | `type_Combination, Dry, Normal, Oily` | 0.028606 |
+| 5 | `subcategory_concealer` | 0.023627 |
+| 6 | `subcategory_blush` | 0.022733 |
+| 7 | `color_No color` | 0.018461 |
+| 8 | `website_Amazon` | 0.015838 |
+| 9 | `size_30` | 0.014425 |
+| 10 | `type_all` | 0.012280 |
+
+가격의 제곱 특성과 가격이 높은 중요도를 보였다. 다만 특성 중요도는 모델의 예측에 활용된 정도를 나타내며, 해당 특성이 평점에 직접적인 원인이라는 의미는 아니다.
+
+## 9. 결론 및 한계
+
+### 결론
+
+- 네 가지 모델을 비교한 결과 CatBoost가 기본 모델 비교에서 가장 높은 성능을 보였다.
+- 가격의 제곱 특성을 추가한 Random Forest는 Accuracy 88.25%, Macro F1 81.69%를 기록했다.
+- 기존 Random Forest보다 특성공학 적용 모델의 Accuracy와 Macro F1이 모두 향상되어 최종 모델로 선택했다.
+
+### 한계
+
+- **데이터 불균형:** 고평점 데이터가 약 77.16%로 일반 평점 데이터보다 많다.
+- **입력 정보의 한계:** 제품 기본 정보만 사용했으며 리뷰 내용이나 소비자의 실제 만족도는 분석하지 않았다.
+- **이진 분류의 한계:** 평점을 4.0 기준으로 두 그룹으로 나누어 세부적인 평점 차이를 반영하지 못한다.
+- **일반화의 한계:** 하나의 데이터셋과 하나의 훈련/테스트 분할을 사용했으므로 다른 쇼핑몰이나 데이터에서도 같은 성능이 나온다고 단정할 수 없다.
+
+### 향후 개선 방향
+
+- 클래스 불균형을 고려한 학습 방법 적용
+- 리뷰 텍스트와 추가적인 제품 정보 활용
+- 다양한 데이터셋과 분할 조건에서 성능 검증
+
+## 10. 실행 환경 및 재현 방법
+
+- Python
+- Google Colab / Jupyter Notebook
+- 주요 라이브러리: `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `catboost`
+
+노트북을 실행하기 전에 Ecommerce Cosmetic Products CSV 파일을 준비하고 노트북의 데이터 업로드 셀을 통해 불러온다. CatBoost는 노트북 내 설치 셀에서 설치한다.
+
+## 11. 파일 구성
 ```text
 cosmetic-rating-classification/
 ├── README.md
@@ -73,8 +173,3 @@ cosmetic-rating-classification/
 └── data/
     └── ecommerce_cosmetic_dataset.csv
 ```
-
-## 9. 한계 및 향후 개선
-- 고평점과 일반 평점의 데이터 비율이 불균형하다.
-- 실제 평점 숫자가 아니라 고평점 여부를 분류한다.
-- 향후 클래스 불균형 완화 방법, 하이퍼파라미터 조정, 추가 검증을 통해 성능을 개선할 수 있다.
