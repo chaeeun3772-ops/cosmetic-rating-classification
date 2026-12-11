@@ -37,7 +37,7 @@ Ecommerce Cosmetic Products 데이터셋을 사용하여 여러 분류 모델의
 4. 평점 4.0 이상이면 1, 4.0 미만이면 0으로 `high_rating` 생성
 5. 훈련 데이터의 중앙값을 이용해 가격 결측치 처리
 6. 범주형 결측치 처리
-7. Logistic Regression, Decision Tree, Random Forest에는 원-핫 인코딩 적용
+7. Logistic Regression, Decision Tree, Random Forest에는 원핫 인코딩 적용
 8. Logistic Regression에는 StandardScaler를 이용한 표준화 적용
 9. CatBoost에는 범주형 변수를 범주형으로 지정하여 전달
 
