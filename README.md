@@ -20,6 +20,15 @@ Ecommerce Cosmetic Products 데이터셋을 사용하여 여러 분류 모델의
 - **입력 특성:** 10개
 - **목표 변수:** `high_rating`
 
+### 원본 데이터 파일 변환
+
+- **최초 제공 파일:** `ecommerce_cosmetic_dataset.xlsx`
+- **변환 파일:** `ecommerce_cosmetic_dataset.csv`
+- **변환 목적:** Google Colab에서 Pandas의 `read_csv()` 함수를 이용해 데이터를 불러오기 위해 CSV 형식으로 변환
+- **변환 방법:** Excel 파일을 열어 CSV UTF-8 형식으로 다른 이름으로 저장
+
+변환한 CSV 파일을 이후 데이터 분석 및 머신러닝 모델 학습에 사용하였다.
+
 ### 입력 특성
 
 | 구분 | 변수 |
